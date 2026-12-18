@@ -1,4 +1,3 @@
-
 name: Build TravelTalk APK
 
 on:
@@ -14,7 +13,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Find and extract project ZIP
+      - name: Extract project
         run: |
           ARCHIVE=$(find . -maxdepth 1 -iname '*.zip' | head -n 1)
           if [ -z "$ARCHIVE" ]; then
@@ -23,6 +22,10 @@ jobs:
           fi
           mkdir app
           unzip "$ARCHIVE" -d app
+
+      - name: Remove unused camera dependency
+        working-directory: app
+        run: sed -i '/google_mlkit_text_recognition:/d' pubspec.yaml
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
